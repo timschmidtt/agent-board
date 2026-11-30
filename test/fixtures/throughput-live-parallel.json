@@ -1,0 +1,801 @@
+{
+  "kind": "agent-board-tokens",
+  "version": 1,
+  "note": "Echte Session (OpenCode 2.4.1, build + 2 parallele explore-Subagents), per ctrl+x d aufgezeichnet; IDs ersetzt, Zeiten verschoben.",
+  "data": {
+    "source": "opencode",
+    "throughput": {
+      "now": 1700000167194,
+      "members": [
+        {
+          "id": "ses_root",
+          "agent": "build"
+        },
+        {
+          "id": "ses_sub_a",
+          "agent": "explore"
+        },
+        {
+          "id": "ses_sub_b",
+          "agent": "explore"
+        }
+      ],
+      "truncated": false,
+      "events": [
+        {
+          "type": "step.started",
+          "session": "ses_root",
+          "message": "msg_1",
+          "at": 1700000000000,
+          "model": "qwen-a/qwen"
+        },
+        {
+          "type": "first-token",
+          "session": "ses_root",
+          "message": "msg_1",
+          "at": 1700000017494
+        },
+        {
+          "type": "delta",
+          "session": "ses_root",
+          "message": "msg_1",
+          "at": 1700000017600,
+          "chars": 11
+        },
+        {
+          "type": "delta",
+          "session": "ses_root",
+          "message": "msg_1",
+          "at": 1700000017971,
+          "chars": 21
+        },
+        {
+          "type": "delta",
+          "session": "ses_root",
+          "message": "msg_1",
+          "at": 1700000018326,
+          "chars": 20
+        },
+        {
+          "type": "delta",
+          "session": "ses_root",
+          "message": "msg_1",
+          "at": 1700000018635,
+          "chars": 16
+        },
+        {
+          "type": "delta",
+          "session": "ses_root",
+          "message": "msg_1",
+          "at": 1700000019008,
+          "chars": 15
+        },
+        {
+          "type": "delta",
+          "session": "ses_root",
+          "message": "msg_1",
+          "at": 1700000019331,
+          "chars": 20
+        },
+        {
+          "type": "delta",
+          "session": "ses_root",
+          "message": "msg_1",
+          "at": 1700000019626,
+          "chars": 19
+        },
+        {
+          "type": "delta",
+          "session": "ses_root",
+          "message": "msg_1",
+          "at": 1700000020250,
+          "chars": 4
+        },
+        {
+          "type": "delta",
+          "session": "ses_root",
+          "message": "msg_1",
+          "at": 1700000020430,
+          "chars": 16
+        },
+        {
+          "type": "delta",
+          "session": "ses_root",
+          "message": "msg_1",
+          "at": 1700000020636,
+          "chars": 22
+        },
+        {
+          "type": "delta",
+          "session": "ses_root",
+          "message": "msg_1",
+          "at": 1700000021149,
+          "chars": 9
+        },
+        {
+          "type": "delta",
+          "session": "ses_root",
+          "message": "msg_1",
+          "at": 1700000021357,
+          "chars": 5
+        },
+        {
+          "type": "delta",
+          "session": "ses_root",
+          "message": "msg_1",
+          "at": 1700000021666,
+          "chars": 8
+        },
+        {
+          "type": "delta",
+          "session": "ses_root",
+          "message": "msg_1",
+          "at": 1700000021972,
+          "chars": 12
+        },
+        {
+          "type": "delta",
+          "session": "ses_root",
+          "message": "msg_1",
+          "at": 1700000022530,
+          "chars": 8
+        },
+        {
+          "type": "delta",
+          "session": "ses_root",
+          "message": "msg_1",
+          "at": 1700000022649,
+          "chars": 6
+        },
+        {
+          "type": "delta",
+          "session": "ses_root",
+          "message": "msg_1",
+          "at": 1700000022999,
+          "chars": 13
+        },
+        {
+          "type": "delta",
+          "session": "ses_root",
+          "message": "msg_1",
+          "at": 1700000023286,
+          "chars": 23
+        },
+        {
+          "type": "delta",
+          "session": "ses_root",
+          "message": "msg_1",
+          "at": 1700000023686,
+          "chars": 15
+        },
+        {
+          "type": "delta",
+          "session": "ses_root",
+          "message": "msg_1",
+          "at": 1700000023998,
+          "chars": 4
+        },
+        {
+          "type": "delta",
+          "session": "ses_root",
+          "message": "msg_1",
+          "at": 1700000024435,
+          "chars": 7
+        },
+        {
+          "type": "delta",
+          "session": "ses_root",
+          "message": "msg_1",
+          "at": 1700000024677,
+          "chars": 10
+        },
+        {
+          "type": "delta",
+          "session": "ses_root",
+          "message": "msg_1",
+          "at": 1700000024991,
+          "chars": 23
+        },
+        {
+          "type": "delta",
+          "session": "ses_root",
+          "message": "msg_1",
+          "at": 1700000025351,
+          "chars": 16
+        },
+        {
+          "type": "delta",
+          "session": "ses_root",
+          "message": "msg_1",
+          "at": 1700000025689,
+          "chars": 1
+        },
+        {
+          "type": "step.streamed",
+          "session": "ses_root",
+          "message": "msg_1",
+          "at": 1700000061356
+        },
+        {
+          "type": "step.ended",
+          "session": "ses_root",
+          "message": "msg_1",
+          "at": 1700000061538,
+          "tokens": 414,
+          "finish": "tool-calls"
+        },
+        {
+          "type": "step.started",
+          "session": "ses_sub_b",
+          "message": "msg_2",
+          "at": 1700000061458,
+          "model": "qwen-a/qwen"
+        },
+        {
+          "type": "first-token",
+          "session": "ses_sub_b",
+          "message": "msg_2",
+          "at": 1700000082152
+        },
+        {
+          "type": "delta",
+          "session": "ses_sub_b",
+          "message": "msg_2",
+          "at": 1700000082272,
+          "chars": 3
+        },
+        {
+          "type": "step.started",
+          "session": "ses_sub_a",
+          "message": "msg_3",
+          "at": 1700000061443,
+          "model": "qwen-a/qwen"
+        },
+        {
+          "type": "first-token",
+          "session": "ses_sub_a",
+          "message": "msg_3",
+          "at": 1700000082364
+        },
+        {
+          "type": "step.started",
+          "session": "ses_root",
+          "message": "msg_4",
+          "at": 1700000061557,
+          "model": "qwen-a/qwen"
+        },
+        {
+          "type": "first-token",
+          "session": "ses_root",
+          "message": "msg_4",
+          "at": 1700000082433
+        },
+        {
+          "type": "delta",
+          "session": "ses_sub_b",
+          "message": "msg_2",
+          "at": 1700000082458,
+          "chars": 95
+        },
+        {
+          "type": "delta",
+          "session": "ses_sub_a",
+          "message": "msg_3",
+          "at": 1700000082467,
+          "chars": 75
+        },
+        {
+          "type": "delta",
+          "session": "ses_root",
+          "message": "msg_4",
+          "at": 1700000082537,
+          "chars": 28
+        },
+        {
+          "type": "delta",
+          "session": "ses_sub_a",
+          "message": "msg_3",
+          "at": 1700000082663,
+          "chars": 62
+        },
+        {
+          "type": "delta",
+          "session": "ses_sub_b",
+          "message": "msg_2",
+          "at": 1700000082663,
+          "chars": 39
+        },
+        {
+          "type": "delta",
+          "session": "ses_root",
+          "message": "msg_4",
+          "at": 1700000082663,
+          "chars": 25
+        },
+        {
+          "type": "delta",
+          "session": "ses_root",
+          "message": "msg_4",
+          "at": 1700000082737,
+          "chars": 128
+        },
+        {
+          "type": "delta",
+          "session": "ses_root",
+          "message": "msg_4",
+          "at": 1700000082742,
+          "chars": 70
+        },
+        {
+          "type": "step.streamed",
+          "session": "ses_root",
+          "message": "msg_4",
+          "at": 1700000082743
+        },
+        {
+          "type": "delta",
+          "session": "ses_sub_a",
+          "message": "msg_3",
+          "at": 1700000082754,
+          "chars": 326
+        },
+        {
+          "type": "delta",
+          "session": "ses_sub_b",
+          "message": "msg_2",
+          "at": 1700000082839,
+          "chars": 335
+        },
+        {
+          "type": "delta",
+          "session": "ses_sub_a",
+          "message": "msg_3",
+          "at": 1700000082856,
+          "chars": 4
+        },
+        {
+          "type": "delta",
+          "session": "ses_sub_b",
+          "message": "msg_2",
+          "at": 1700000082882,
+          "chars": 14
+        },
+        {
+          "type": "step.ended",
+          "session": "ses_root",
+          "message": "msg_4",
+          "at": 1700000082951,
+          "tokens": 59,
+          "finish": "stop"
+        },
+        {
+          "type": "execution.ended",
+          "session": "ses_root",
+          "at": 1700000082958,
+          "aborted": false
+        },
+        {
+          "type": "delta",
+          "session": "ses_sub_b",
+          "message": "msg_2",
+          "at": 1700000082994,
+          "chars": 305
+        },
+        {
+          "type": "delta",
+          "session": "ses_sub_a",
+          "message": "msg_3",
+          "at": 1700000082995,
+          "chars": 308
+        },
+        {
+          "type": "delta",
+          "session": "ses_sub_a",
+          "message": "msg_3",
+          "at": 1700000083150,
+          "chars": 120
+        },
+        {
+          "type": "delta",
+          "session": "ses_sub_b",
+          "message": "msg_2",
+          "at": 1700000083152,
+          "chars": 77
+        },
+        {
+          "type": "delta",
+          "session": "ses_sub_a",
+          "message": "msg_3",
+          "at": 1700000083259,
+          "chars": 54
+        },
+        {
+          "type": "delta",
+          "session": "ses_sub_b",
+          "message": "msg_2",
+          "at": 1700000083259,
+          "chars": 89
+        },
+        {
+          "type": "delta",
+          "session": "ses_sub_a",
+          "message": "msg_3",
+          "at": 1700000083363,
+          "chars": 243
+        },
+        {
+          "type": "delta",
+          "session": "ses_sub_b",
+          "message": "msg_2",
+          "at": 1700000083405,
+          "chars": 309
+        },
+        {
+          "type": "delta",
+          "session": "ses_sub_a",
+          "message": "msg_3",
+          "at": 1700000083473,
+          "chars": 109
+        },
+        {
+          "type": "delta",
+          "session": "ses_sub_b",
+          "message": "msg_2",
+          "at": 1700000083512,
+          "chars": 80
+        },
+        {
+          "type": "delta",
+          "session": "ses_sub_a",
+          "message": "msg_3",
+          "at": 1700000083574,
+          "chars": 143
+        },
+        {
+          "type": "delta",
+          "session": "ses_sub_b",
+          "message": "msg_2",
+          "at": 1700000083639,
+          "chars": 140
+        },
+        {
+          "type": "delta",
+          "session": "ses_sub_a",
+          "message": "msg_3",
+          "at": 1700000083690,
+          "chars": 108
+        },
+        {
+          "type": "delta",
+          "session": "ses_sub_b",
+          "message": "msg_2",
+          "at": 1700000083743,
+          "chars": 107
+        },
+        {
+          "type": "delta",
+          "session": "ses_sub_a",
+          "message": "msg_3",
+          "at": 1700000083794,
+          "chars": 112
+        },
+        {
+          "type": "delta",
+          "session": "ses_sub_b",
+          "message": "msg_2",
+          "at": 1700000083848,
+          "chars": 77
+        },
+        {
+          "type": "delta",
+          "session": "ses_sub_a",
+          "message": "msg_3",
+          "at": 1700000083907,
+          "chars": 133
+        },
+        {
+          "type": "delta",
+          "session": "ses_sub_b",
+          "message": "msg_2",
+          "at": 1700000083982,
+          "chars": 194
+        },
+        {
+          "type": "delta",
+          "session": "ses_sub_a",
+          "message": "msg_3",
+          "at": 1700000084009,
+          "chars": 154
+        },
+        {
+          "type": "delta",
+          "session": "ses_sub_a",
+          "message": "msg_3",
+          "at": 1700000084118,
+          "chars": 180
+        },
+        {
+          "type": "delta",
+          "session": "ses_sub_b",
+          "message": "msg_2",
+          "at": 1700000084121,
+          "chars": 221
+        },
+        {
+          "type": "delta",
+          "session": "ses_sub_b",
+          "message": "msg_2",
+          "at": 1700000084226,
+          "chars": 106
+        },
+        {
+          "type": "delta",
+          "session": "ses_sub_a",
+          "message": "msg_3",
+          "at": 1700000084230,
+          "chars": 107
+        },
+        {
+          "type": "delta",
+          "session": "ses_sub_b",
+          "message": "msg_2",
+          "at": 1700000084334,
+          "chars": 130
+        },
+        {
+          "type": "delta",
+          "session": "ses_sub_a",
+          "message": "msg_3",
+          "at": 1700000084337,
+          "chars": 101
+        },
+        {
+          "type": "delta",
+          "session": "ses_sub_b",
+          "message": "msg_2",
+          "at": 1700000084407,
+          "chars": 44
+        },
+        {
+          "type": "step.streamed",
+          "session": "ses_sub_b",
+          "message": "msg_2",
+          "at": 1700000084409
+        },
+        {
+          "type": "step.ended",
+          "session": "ses_sub_b",
+          "message": "msg_2",
+          "at": 1700000084433,
+          "tokens": 569,
+          "finish": "stop"
+        },
+        {
+          "type": "execution.ended",
+          "session": "ses_sub_b",
+          "at": 1700000084438,
+          "aborted": false
+        },
+        {
+          "type": "delta",
+          "session": "ses_sub_a",
+          "message": "msg_3",
+          "at": 1700000084523,
+          "chars": 199
+        },
+        {
+          "type": "delta",
+          "session": "ses_sub_a",
+          "message": "msg_3",
+          "at": 1700000084638,
+          "chars": 39
+        },
+        {
+          "type": "delta",
+          "session": "ses_sub_a",
+          "message": "msg_3",
+          "at": 1700000084741,
+          "chars": 25
+        },
+        {
+          "type": "delta",
+          "session": "ses_sub_a",
+          "message": "msg_3",
+          "at": 1700000084803,
+          "chars": 22
+        },
+        {
+          "type": "step.streamed",
+          "session": "ses_sub_a",
+          "message": "msg_3",
+          "at": 1700000084806
+        },
+        {
+          "type": "step.ended",
+          "session": "ses_sub_a",
+          "message": "msg_3",
+          "at": 1700000084829,
+          "tokens": 618,
+          "finish": "stop"
+        },
+        {
+          "type": "execution.ended",
+          "session": "ses_sub_a",
+          "at": 1700000084834,
+          "aborted": false
+        },
+        {
+          "type": "step.started",
+          "session": "ses_root",
+          "message": "msg_5",
+          "at": 1700000084474,
+          "model": "qwen-a/qwen"
+        },
+        {
+          "type": "first-token",
+          "session": "ses_root",
+          "message": "msg_5",
+          "at": 1700000105010
+        },
+        {
+          "type": "delta",
+          "session": "ses_root",
+          "message": "msg_5",
+          "at": 1700000105114,
+          "chars": 187
+        },
+        {
+          "type": "delta",
+          "session": "ses_root",
+          "message": "msg_5",
+          "at": 1700000105219,
+          "chars": 33
+        },
+        {
+          "type": "delta",
+          "session": "ses_root",
+          "message": "msg_5",
+          "at": 1700000105399,
+          "chars": 90
+        },
+        {
+          "type": "step.streamed",
+          "session": "ses_root",
+          "message": "msg_5",
+          "at": 1700000105400
+        },
+        {
+          "type": "step.ended",
+          "session": "ses_root",
+          "message": "msg_5",
+          "at": 1700000105419,
+          "tokens": 82,
+          "finish": "stop"
+        },
+        {
+          "type": "step.started",
+          "session": "ses_root",
+          "message": "msg_6",
+          "at": 1700000105441,
+          "model": "qwen-a/qwen"
+        },
+        {
+          "type": "first-token",
+          "session": "ses_root",
+          "message": "msg_6",
+          "at": 1700000126225
+        },
+        {
+          "type": "delta",
+          "session": "ses_root",
+          "message": "msg_6",
+          "at": 1700000126231,
+          "chars": 111
+        },
+        {
+          "type": "delta",
+          "session": "ses_root",
+          "message": "msg_6",
+          "at": 1700000126353,
+          "chars": 316
+        },
+        {
+          "type": "delta",
+          "session": "ses_root",
+          "message": "msg_6",
+          "at": 1700000126551,
+          "chars": 102
+        },
+        {
+          "type": "delta",
+          "session": "ses_root",
+          "message": "msg_6",
+          "at": 1700000126658,
+          "chars": 156
+        },
+        {
+          "type": "delta",
+          "session": "ses_root",
+          "message": "msg_6",
+          "at": 1700000126765,
+          "chars": 104
+        },
+        {
+          "type": "delta",
+          "session": "ses_root",
+          "message": "msg_6",
+          "at": 1700000126868,
+          "chars": 138
+        },
+        {
+          "type": "step.streamed",
+          "session": "ses_root",
+          "message": "msg_6",
+          "at": 1700000126881
+        },
+        {
+          "type": "step.ended",
+          "session": "ses_root",
+          "message": "msg_6",
+          "at": 1700000126893,
+          "tokens": 224,
+          "finish": "stop"
+        },
+        {
+          "type": "execution.ended",
+          "session": "ses_root",
+          "at": 1700000126897,
+          "aborted": false
+        }
+      ],
+      "view": {
+        "live": false,
+        "running": false,
+        "history": [
+          0,
+          0,
+          0,
+          249.20000000000005,
+          0,
+          0,
+          0,
+          16.4,
+          0,
+          0,
+          0,
+          44.8
+        ],
+        "agents": [],
+        "rates": {},
+        "ttft": {
+          "ms": 20784,
+          "waiting": false
+        },
+        "stats": {
+          "ses_root": {
+            "steps": 4,
+            "avgRate": 17.22765270467513,
+            "ttftAvg": 19922.5,
+            "ttftMax": 20876
+          },
+          "ses_sub_a": {
+            "steps": 1,
+            "avgRate": 253.07125307125304,
+            "ttftAvg": 20921,
+            "ttftMax": 20921
+          },
+          "ses_sub_b": {
+            "steps": 1,
+            "avgRate": 252.10456357997342,
+            "ttftAvg": 20694,
+            "ttftMax": 20694
+          }
+        }
+      },
+      "footer": [
+        "Durchsatz   ▁▁▁▆▁▁▁▁▁▁▁▂            —",
+        "⏱ 21 s"
+      ]
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "$schema": "./typecheck/node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "//": "Mutation tests on the pure logic modules. commandRunner is deliberately `bun test` with the two suites that run without solid-js: the sandbox has no typecheck/node_modules, so UI-related modules (entries/format/findings) cannot be mutated meaningfully here, as their tests load solid-js and would only count as errors in the sandbox. tokens/lane/history are fully testable without the host; the CI stage is a signal, not a gate (continue-on-error).",
+  "tsconfigFile": "tsconfig.stryker.json",
+  "mutate": ["src/tokens.ts", "src/lane.ts", "src/history.ts"],
+  "testRunner": "command",
+  "commandRunner": { "command": "bun test test/tokens.test.ts test/selftest.test.ts" },
+  "coverageAnalysis": "off",
+  "checkers": ["typescript"],
+  "typescriptChecker": { "prioritizePerformanceOverAccuracy": true },
+  "reporters": ["clear-text", "progress", "html"],
+  "thresholds": { "high": 85, "low": 60 },
+  "ignorePatterns": [".agents", "docs", ".github", ".agent-work", "typecheck/node_modules"]
+}

@@ -1,0 +1,10 @@
+// Die Tests bekommen einen eigenen tsconfig (gleicher Trick wie tsconfig.stryker.json):
+// der normale tsconfig prüft nur den Produktivcode, hier kommen die bun:test-Typen und der
+// test-Ordner dazu. Läuft als zweiter Schritt von `bun run typecheck`.
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node", "bun"]
+  },
+  "include": ["src/**/*.ts", "test/**/*.ts"]
+}

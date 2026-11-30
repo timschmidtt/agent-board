@@ -1,0 +1,23 @@
+description: >
+  Live mission control for multi-agent sessions in the OpenCode terminal UI:
+  see every agent's state, activity timeline, context usage and findings in a
+  sidebar, a resizable agent column or a full-screen board. Read-only by design.
+topics:
+  # Tier 1: big traffic
+  - developer-tools
+  - terminal
+  - typescript
+  - ai-agents
+  # Tier 2: domain-specific
+  - tui
+  - dashboard
+  - observability
+  - multi-agent
+  - agent-orchestration
+  - context-window
+  # Tier 3: ecosystem
+  - opencode
+  - opencode-plugin
+  - bun
+  - solid-js
+homepage: ""

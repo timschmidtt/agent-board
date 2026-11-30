@@ -1,0 +1,9 @@
+// Stryker bekommt einen eigenen tsconfig: die Sandbox braucht src UND test (inkl. bun:test-Typen),
+// der normale tsconfig prüft nur den Produktivcode.
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node", "bun"]
+  },
+  "include": ["src/**/*.ts", "test/*.ts"]
+}

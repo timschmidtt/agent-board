@@ -1,0 +1,42 @@
+{
+  "name": "agent-board",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "OpenCode V2 TUI plugin: live board of all agents in a session (state, activity, context, findings). Type-check dependencies live in ./typecheck (dev only, never loaded at runtime).",
+  "license": "MIT",
+  "author": "Tim Schmidt",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/timschmidtt/agent-board.git"
+  },
+  "bugs": {
+    "url": "https://github.com/timschmidtt/agent-board/issues"
+  },
+  "homepage": "https://github.com/timschmidtt/agent-board#readme",
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "tui",
+    "agents",
+    "dashboard",
+    "solid-js",
+    "opentui"
+  ],
+  "engines": {
+    "bun": ">=1.1.0",
+    "node": ">=20"
+  },
+  "scripts": {
+    "typecheck": "typecheck/node_modules/.bin/tsc -p tsconfig.json --noEmit && typecheck/node_modules/.bin/tsc -p tsconfig.test.json --noEmit",
+    "lint": "typecheck/node_modules/.bin/biome check .",
+    "lint:fix": "typecheck/node_modules/.bin/biome check --write .",
+    "format": "typecheck/node_modules/.bin/biome format --write .",
+    "format:check": "typecheck/node_modules/.bin/biome format .",
+    "test": "bun test",
+    "test:watch": "bun test --watch",
+    "test:coverage": "bun test --coverage && bun scripts/coverage-baseline.mjs",
+    "check": "bun run typecheck && bun run lint && bun run test",
+    "mutate": "typecheck/node_modules/.bin/stryker run stryker.config.json"
+  }
+}

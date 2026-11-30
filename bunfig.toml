@@ -1,0 +1,13 @@
+# Configuration for `bun test` (Bun 1.4.5).
+# Coverage is only switched on with --coverage (bun run test:coverage); plain `bun test` stays
+# fast. This file controls what the coverage output looks like when it runs:
+# - coverageReporter: text (terminal) + lcov (read by scripts/coverage-baseline.mjs and uploaded
+#   by CI).
+# - coverageSkipTestFiles: don't count test files as source files.
+# - coverageDir: output directory (git-ignored).
+# Bun 1.4.5 cannot enforce thresholds itself (no --coverage-threshold); scripts/coverage-baseline.mjs
+# does that from the lcov data.
+[test]
+coverageReporter = ["text", "lcov"]
+coverageDir = "coverage"
+coverageSkipTestFiles = true

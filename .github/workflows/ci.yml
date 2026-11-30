@@ -1,0 +1,59 @@
+# CI: tests + typecheck + lint.
+# Runtime dependencies come from OpenCode; dev types and tools live in ./typecheck (npm).
+# `bun test` resolves solid-js through the tsconfig paths into typecheck/, so `npm ci` in
+# typecheck/ has to run BEFORE the tests.
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Install dev types and tools (typecheck/)
+        run: npm ci
+        working-directory: typecheck
+      - name: Lint (Biome)
+        run: typecheck/node_modules/.bin/biome check .
+      - name: Typecheck (tsc --strict)
+        run: npm run typecheck
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+      - name: Tests (bun) + coverage baseline gate
+        run: bun run test:coverage
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-lcov
+          path: coverage/lcov.info
+          retention-days: 14
+  # Mutation tests on the pure logic modules. Deliberately non-blocking (continue-on-error):
+  # Stryker is a signal for test quality, not a gate; thresholds in stryker.config.json.
+  mutation:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Install dev types and tools (typecheck/)
+        run: npm ci
+        working-directory: typecheck
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+      - name: Tests (bun)
+        run: bun test
+      - name: Stryker (mutation score tokens/lane/history)
+        run: npm run mutate
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: mutation-report
+          path: reports/mutation
+          retention-days: 14

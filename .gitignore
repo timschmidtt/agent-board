@@ -1,0 +1,22 @@
+typecheck/node_modules/
+node_modules/
+.DS_Store
+# Dev working directories (agent work files, reports, Stryker sandbox, coverage)
+.agent-work/
+.stryker-tmp/
+reports/
+coverage/
+# Local tool data (AI session databases) — never commit
+.crush/
+*.db
+*.db-wal
+*.db-shm
+# Golden-test reports contain personal session IDs and titles: local only
+test/golden/*.json
+# Local agent skills (npx skills add): tooling, not part of the plugin
+.agents/
+skills-lock.json
+# Design drafts, screenshots and feedback folders: local only
+design-r*/
+screens-r*/
+feedback-*/
