@@ -7,7 +7,7 @@ import { writeTokenReport } from "../report.ts"
 import { openBlocked } from "./columnLines.ts"
 import { hostPaneDebug, terminalPaneOpen } from "./hostPanes.ts"
 import type { Options } from "../config.ts"
-import { groupNameOf } from "../derive.ts"
+import { autoCollapsedGroups, effectiveCollapsed, groupNameOf, nextFoldAt } from "../derive.ts"
 import { isActive } from "../model.ts"
 import type { AgentEntry, BoardSnapshot, Source } from "../types.ts"
 import { PALETTE } from "../config.ts"
@@ -41,18 +41,29 @@ export interface App {
   readonly setView: Setter<View>
   readonly selected: Accessor<string | undefined>
   readonly setSelected: Setter<string | undefined>
+  /** Board: nur aktive Agents (Taste f, gemerkt in ctx.storage) */
   readonly onlyActive: Accessor<boolean>
-  readonly setOnlyActive: Setter<boolean>
+  toggleOnlyActive(): void
+  /** Sidebar/Agent-Spalte: fertige Agents nach einer Minute einklappen (Taste f; Start: options.autoHide) */
+  readonly compact: Accessor<boolean>
+  toggleCompact(): void
+  /**
+   * Uhr fürs Einklappen: `now`, aber auch dann aktuell, wenn nichts mehr läuft (die Uhr steht dann).
+   * `armFold(entries)` stellt einen einmaligen Weck-Timer auf den nächsten Ablauf der Minute.
+   */
+  foldNow(): number
+  armFold(entries: readonly AgentEntry[]): void
   /** Details: vollen Auftrag zeigen (Taste p) */
   readonly showPrompt: Accessor<boolean>
   readonly setShowPrompt: Setter<boolean>
   /** aufgeklappte Sidebar-Einträge */
   readonly expanded: Accessor<ReadonlySet<string>>
   toggleExpanded(id: string): void
-  /** in der Sidebar ausgeblendete (fertige) Agents; im Board und in den Summen bleiben sie */
+  /** in der Sidebar ausgeblendete (fertige) Agents, gemerkt in ctx.storage; im Board und in den Summen bleiben sie */
   readonly hidden: Accessor<ReadonlySet<string>>
   hide(id: string): void
-  unhideAll(): void
+  /** diese Agents wieder zeigen („N ausgeblendet · zeigen“ gilt nur für die eigene Session) */
+  unhide(ids: readonly string[]): void
   /** Agent, für den gerade die Stopp-Rückfrage offen ist */
   readonly confirmStop: Accessor<string | undefined>
   /** Rückfrage öffnen (nur laufende/wartende Subagents, nie dev) */
@@ -73,7 +84,10 @@ export interface App {
    * ankommt – und nie doppelt. (Magazine nimmt onMouseUp; manche Terminals liefern nur eines davon.)
    */
   click(label: string, action: () => void): ClickHandlers
-  /** zugeklappte Gruppen im Board für die gerade gezeigte Session (gemerkt in ctx.storage) */
+  /**
+   * zugeklappte Gruppen im Board für die gerade gezeigte Session: von Hand zugeklappte (gemerkt in
+   * ctx.storage) plus – mit autoHide – ganz fertige, sofern nicht von Hand aufgeklappt
+   */
   collapsedGroups(): ReadonlySet<string>
   /** Session, deren Board gerade offen ist (Schlüssel für die gemerkten Gruppen) */
   setBoardRoot(rootID: string | undefined): void
@@ -108,6 +122,9 @@ export interface App {
 /** Unter dieser Breite zeigt das Board keine Detailspalte (Enter öffnet die Details als Vollansicht). */
 export const NARROW_WIDTH = 110
 
+/** So viele von Hand ausgeblendete Agents merkt sich das Plugin höchstens (die ältesten fallen weg). */
+const HIDDEN_MAX = 500
+
 /** Wie lange nach einem ausgelösten Drücken das zugehörige Loslassen ignoriert wird. */
 const UP_AFTER_DOWN_MS = 1000
 
@@ -115,36 +132,78 @@ export function createApp(input: { ctx: Plugin.Context; options: Options; source
   const { ctx } = input
   const [view, setView] = createSignal<View>("list")
   const [selected, setSelected] = createSignal<string | undefined>()
-  const [onlyActive, setOnlyActive] = createSignal(false)
+  const [compact, setCompact] = createSignal(input.options.autoHide)
+  // Die Uhr (now) steht, solange kein Agent läuft – die letzten fertigen würden sonst nie eingeklappt
+  const [wake, setWake] = createSignal(0)
+  const foldNow = () => Math.max(input.now(), wake())
+  let foldTimer: ReturnType<typeof setTimeout> | undefined
+  let foldTimerAt = Number.POSITIVE_INFINITY
+  const armFold = (entries: readonly AgentEntry[]) => {
+    const at = nextFoldAt(entries, foldNow())
+    if (at === undefined || at >= foldTimerAt) return
+    if (foldTimer) clearTimeout(foldTimer)
+    foldTimerAt = at
+    foldTimer = setTimeout(
+      () => {
+        foldTimer = undefined
+        foldTimerAt = Number.POSITIVE_INFINITY
+        setWake(Date.now())
+      },
+      Math.max(0, at - Date.now()) + 50,
+    )
+  }
   const [showPrompt, setShowPrompt] = createSignal(false)
   const [expanded, setExpanded] = createSignal<ReadonlySet<string>>(new Set())
-  const [hidden, setHidden] = createSignal<ReadonlySet<string>>(new Set())
   const [confirmStop, setConfirmStop] = createSignal<string | undefined>()
   const [panelWidth, setPanelWidth] = createSignal(200)
   const [boardRoot, setBoardRoot] = createSignal<string | undefined>()
-  // Zugeklappte Gruppen pro Root-Session, dauerhaft (ctx.storage); ohne Storage nur im Speicher
-  type GroupState = { collapsed: Record<string, string[]> }
-  let groupStore: readonly [GroupState, (m: (d: GroupState) => void) => unknown] | undefined
-  try {
-    groupStore = ctx.storage.store<GroupState>("groups", { initial: { collapsed: {} } })
-  } catch {
-    groupStore = undefined
+  // Dauerhaft (ctx.storage); ohne Storage nur im Speicher
+  const persisted = <T extends object>(key: string, initial: T): readonly [() => T, (m: (d: T) => void) => void] => {
+    try {
+      const [state, mutate] = ctx.storage.store<T>(key, { initial })
+      return [() => state, (m) => void mutate(m)]
+    } catch {
+      const [mem, setMem] = createSignal<T>(structuredClone(initial))
+      return [
+        mem,
+        (m) =>
+          setMem((cur) => {
+            const next = structuredClone(cur)
+            m(next)
+            return next
+          }),
+      ]
+    }
   }
-  const [memGroups, setMemGroups] = createSignal<Record<string, string[]>>({})
+  // Von Hand ausgeblendete Agents (Session-IDs sind eindeutig, daher eine flache Liste; die ältesten
+  // fallen nach HIDDEN_MAX weg, damit der Stand nicht endlos wächst)
+  const [hiddenState, setHiddenState] = persisted<{ ids: string[] }>("hidden", { ids: [] })
+  const hidden = (): ReadonlySet<string> => new Set(hiddenState().ids)
+  // Filter „nur aktive“ im Board
+  const [prefs, setPrefs] = persisted<{ onlyActive: boolean }>("prefs", { onlyActive: false })
+  const onlyActive = () => prefs().onlyActive === true
+  // Gruppen pro Root-Session: von Hand zu- bzw. (gegen die Automatik) aufgeklappt.
+  // `expanded` fehlt in Ständen von 0.1.0.
+  type GroupState = { collapsed: Record<string, string[]>; expanded?: Record<string, string[]> }
+  const [groups, setGroups] = persisted<GroupState>("groups", { collapsed: {}, expanded: {} })
+  const manualGroups = (root: string) => ({ collapsed: groups().collapsed[root] ?? [], expanded: groups().expanded?.[root] ?? [] })
   const collapsedGroups = (): ReadonlySet<string> => {
     const root = boardRoot()
     if (!root) return new Set()
-    return new Set(groupStore ? (groupStore[0].collapsed[root] ?? []) : (memGroups()[root] ?? []))
+    const snap = input.options.autoHide ? snapshotOf(root) : undefined
+    const auto = snap ? autoCollapsedGroups(snap.entries, foldNow()) : new Set<string>()
+    return effectiveCollapsed(manualGroups(root), auto)
   }
   const toggleGroup = (name: string) => {
     const root = boardRoot()
     if (!root) return
-    const next = (cur: readonly string[] | undefined) => (cur?.includes(name) ? cur.filter((n) => n !== name) : [...(cur ?? []), name])
-    if (groupStore)
-      void groupStore[1]((d) => {
-        d.collapsed[root] = next(d.collapsed[root])
-      })
-    else setMemGroups((m) => ({ ...m, [root]: next(m[root]) }))
+    const closing = !collapsedGroups().has(name)
+    const without = (list: readonly string[] | undefined) => (list ?? []).filter((n) => n !== name)
+    setGroups((d) => {
+      d.expanded ??= {}
+      d.collapsed[root] = closing ? [...without(d.collapsed[root]), name] : without(d.collapsed[root])
+      d.expanded[root] = closing ? without(d.expanded[root]) : [...without(d.expanded[root]), name]
+    })
   }
   let lastDownFire = 0
 
@@ -302,8 +361,19 @@ export function createApp(input: { ctx: Plugin.Context; options: Options; source
       .catch((error) => toast(`Stoppen fehlgeschlagen: ${String(error)}`, "error"))
   }
 
+  function snapshotOf(sessionID: string | undefined): BoardSnapshot | undefined {
+    if (!sessionID) return undefined
+    try {
+      return input.source.snapshot(sessionID)
+    } catch {
+      return undefined
+    }
+  }
+
   const hide = (id: string) => {
-    setHidden((prev) => new Set([...prev, id]))
+    setHiddenState((d) => {
+      d.ids = [...d.ids.filter((x) => x !== id), id].slice(-HIDDEN_MAX)
+    })
     setExpanded((prev) => {
       const next = new Set(prev)
       next.delete(id)
@@ -323,7 +393,18 @@ export function createApp(input: { ctx: Plugin.Context; options: Options; source
     selected,
     setSelected,
     onlyActive,
-    setOnlyActive,
+    toggleOnlyActive() {
+      const next = !onlyActive()
+      setPrefs((d) => {
+        d.onlyActive = next
+      })
+    },
+    compact,
+    toggleCompact() {
+      setCompact((v) => !v)
+    },
+    foldNow,
+    armFold,
     showPrompt,
     setShowPrompt,
     expanded,
@@ -337,8 +418,11 @@ export function createApp(input: { ctx: Plugin.Context; options: Options; source
     },
     hidden,
     hide,
-    unhideAll() {
-      setHidden(new Set<string>())
+    unhide(ids) {
+      const drop = new Set(ids)
+      setHiddenState((d) => {
+        d.ids = d.ids.filter((x) => !drop.has(x))
+      })
     },
     confirmStop,
     requestStop,
@@ -440,14 +524,7 @@ export function createApp(input: { ctx: Plugin.Context; options: Options; source
       }
       closeBoard()
     },
-    snapshot(sessionID) {
-      if (!sessionID) return undefined
-      try {
-        return input.source.snapshot(sessionID)
-      } catch {
-        return undefined
-      }
-    },
+    snapshot: snapshotOf,
     throughput(sessionID) {
       if (!sessionID) return undefined
       try {

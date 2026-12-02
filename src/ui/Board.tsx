@@ -180,7 +180,7 @@ export function Board(props: { app: App; snap: BoardSnapshot | undefined; entrie
     const left: KeyItem[] = [{ key: "↑↓", label: "Agent wählen" }]
     if (narrow()) left.push({ key: "Enter", label: "Details", action: () => props.selected && app.setView("detail") })
     left.push({ key: "Space", label: "Gruppe auf/zu", action: () => props.selected && app.toggleGroupOf(props.selected) })
-    left.push({ key: "f", label: app.onlyActive() ? "alle zeigen" : "nur aktive", action: () => app.setOnlyActive((v) => !v) })
+    left.push({ key: "f", label: app.onlyActive() ? "alle zeigen" : "nur aktive", action: () => app.toggleOnlyActive() })
     if (!narrow()) left.push(prompt)
     return { left, right: [back] }
   }

@@ -62,6 +62,7 @@ agent-board surfaces all four, live. **If you run OpenCode with subagent fan-out
 - ⚡ **Throughput and time to first token** — live tokens/s per agent and in total, a 60-second history and the wait for the first token, so a slow gateway or a stalled stream shows up at once.
 - 🔍 **Findings without reading files** — finding counts per agent, parsed live from the report files they write under `.agent-work/`.
 - 🛑 **Stop a runaway subagent** with one key and an inline confirmation.
+- 🧹 **Stays tidy in long sessions** — agents that finished more than a minute ago fold into one "12 fertig eingeklappt" line in the sidebar, and fully finished groups collapse on the board. Errors, step limits and running agents always stay visible; nothing is removed from totals or findings.
 - 🔒 **Read-only and safe** — no prompts, no model or network calls; your session data stays on screen.
 
 ## Quick start
@@ -125,9 +126,10 @@ One keymap for sidebar, agent column and board (leader = <kbd>Ctrl</kbd>+<kbd>X<
 | <kbd>Enter</kbd> | sidebar: open board with this agent · board (narrow): full detail view |
 | <kbd>O</kbd> | open the agent's session |
 | <kbd>X</kbd> | stop agent (with inline confirmation) |
-| <kbd>H</kbd> | hide a finished/aborted agent in the sidebar (board and totals keep it) |
+| <kbd>H</kbd> | hide a finished/aborted agent in the sidebar (board and totals keep it; remembered across restarts) |
 | <kbd>C</kbd> | copy session ID |
-| <kbd>F</kbd> / <kbd>P</kbd> | board: only-active filter / show full prompt |
+| <kbd>F</kbd> | sidebar: show/fold finished agents · board: only-active filter (remembered) |
+| <kbd>P</kbd> | board: show full prompt |
 | <kbd>Esc</kbd> | cancel confirmation → leave selection → back to chat |
 
 Mouse clicks work throughout: select rows, toggle groups, switch chat/board, press the on-screen keycaps. If clicks seem lost, start with `AGENT_BOARD_DEBUG=1` — every click reaching the plugin shows a diagnostic toast.
@@ -143,6 +145,8 @@ Each agent's lane cell shows the activity that dominated that slice of time:
 | `▂` | searching (read, grep, git, shell, MCP reads) | `✓` | done (green) |
 | `▄` | writing code or reports | `■` | aborted (muted) |
 | `▆` | building / testing / linting | `✗` | error (red) |
+
+**Finished agents fold away.** In the sidebar and agent column, an agent that has been done or aborted for a minute moves into a single "N fertig eingeklappt · zeigen" line (<kbd>F</kbd> or a click shows them again). Running and waiting agents, errors and step limits stay, as does the agent you have selected, expanded or are about to stop. On the board, a group whose agents are all done or aborted collapses after a minute; open it with <kbd>Space</kbd> and it stays open. Folding is display only — totals, findings and lanes still include every agent. Turn it off with `AGENT_BOARD_AUTOHIDE=0`.
 
 Color semantics are consistent everywhere: **amber** = waiting for you or context ≥ 70 %, **red** = error or context ≥ 85 %, **green** = done. Findings use severity colors — high red, medium amber, low muted.
 
@@ -177,7 +181,7 @@ flowchart LR
 
 ## Configuration
 
-Eight options tune everything: demo scenarios, toggle keys, agent-column behavior, findings, per-agent colors and debug mode — set via environment variables (`AGENT_BOARD_*`) or `ctx.options` when loaded as a package.
+Nine options tune everything: demo scenarios, toggle keys, agent-column behavior, folding of finished agents, findings, per-agent colors and debug mode — set via environment variables (`AGENT_BOARD_*`) or `ctx.options` when loaded as a package.
 
 ```sh
 AGENT_BOARD_KEY='<leader>p' opencode  # remap the board toggle

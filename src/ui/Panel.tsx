@@ -31,6 +31,8 @@ export function Panel(props: { app: App; panel: PanelInput }) {
 
   createEffect(() => app.setPanelWidth(width()))
   createEffect(() => app.setBoardRoot(snap()?.rootID))
+  // ganz fertige Gruppen klappen nach einer Minute zu, auch wenn die Uhr dann steht
+  createEffect(() => app.options.autoHide && app.armFold(snap()?.entries ?? []))
   // Auswahl gültig halten
   createEffect(() => {
     const list = entries()
@@ -71,7 +73,7 @@ export function Panel(props: { app: App; panel: PanelInput }) {
       cmd("hide", "in der Sidebar ausblenden", "h", () => app.hideKey(current(), "board")),
       cmd("copy", "Session-ID kopieren", "c", () => current() && app.copySessionID(current()!.id)),
       cmd("group", "Gruppe auf/zu", "space", () => current() && app.toggleGroupOf(current()!)),
-      cmd("filter", "nur aktive", "f", () => app.setOnlyActive((v) => !v)),
+      cmd("filter", "nur aktive", "f", () => app.toggleOnlyActive()),
       cmd("prompt", "ganzen Auftrag zeigen", "p", () => app.setShowPrompt((v) => !v)),
       cmd("back", "zurück", "escape,q", () => app.back()),
     ],

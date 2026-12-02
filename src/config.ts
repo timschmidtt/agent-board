@@ -60,6 +60,11 @@ export interface Options {
   readonly column: "sidebar" | "panel"
   /** Taste für die Agent-Spalte */
   readonly columnKey: string
+  /**
+   * Fertige Agents automatisch einklappen: in Sidebar/Agent-Spalte nach einer Minute in die
+   * Sammelzeile „N fertig“, im Board ganz fertige Gruppen zuklappen.
+   */
+  readonly autoHide: boolean
 }
 
 export function readOptions(raw: Readonly<Record<string, unknown>> | undefined): Options {
@@ -79,6 +84,7 @@ export function readOptions(raw: Readonly<Record<string, unknown>> | undefined):
     debug: o.debug === true || env.AGENT_BOARD_DEBUG === "1",
     column: o.column === "sidebar" || o.column === "panel" ? o.column : env.AGENT_BOARD_COLUMN === "sidebar" ? "sidebar" : "panel",
     columnKey: typeof o.columnKey === "string" && o.columnKey ? o.columnKey : env.AGENT_BOARD_COLUMN_KEY || "<leader>k",
+    autoHide: typeof o.autoHide === "boolean" ? o.autoHide : env.AGENT_BOARD_AUTOHIDE !== "0",
   }
 }
 

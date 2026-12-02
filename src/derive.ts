@@ -1,6 +1,6 @@
 // Kleine, reine Ableitungen aus den Daten (ohne OpenCode/solid-js, getestet mit `bun test`).
 import { flatten, type LaneSegment } from "./lane.ts"
-import type { AgentEntry, HistoryItem } from "./types.ts"
+import type { AgentEntry, AgentState, HistoryItem } from "./types.ts"
 
 // ---------- Zeit ----------
 
@@ -137,4 +137,75 @@ export function visibleAgents(entries: readonly AgentEntry[], collapsed: Readonl
   const out: AgentEntry[] = entries.filter((e) => e.isRoot)
   for (const g of groupEntries(entries)) out.push(...(collapsed.has(g.name) ? g.entries.slice(0, 1) : g.entries))
   return out
+}
+
+// ---------- Einklappen fertiger Agents ----------
+
+/** So lange bleibt ein fertiger Agent noch sichtbar (man soll das ✓ sehen), dann wird er eingeklappt. */
+export const FOLD_AFTER_MS = 60_000
+
+/**
+ * Darf eingeklappt werden: fertig oder abgebrochen. Laufende, wartende, Fehler und Schrittlimit
+ * bleiben sichtbar – bei ihnen ist noch etwas zu tun.
+ */
+export const foldable = (s: AgentState) => s === "done" || s === "interrupted"
+
+/** fertig, einklappbar und seit mindestens FOLD_AFTER_MS beendet (ohne Ende: gleich) */
+const settled = (e: Pick<AgentEntry, "state" | "ended">, now: number) => foldable(e.state) && (e.ended === undefined || now - e.ended >= FOLD_AFTER_MS)
+
+export interface SidebarFold {
+  /** angezeigte Subagents */
+  readonly visible: AgentEntry[]
+  /** Agents, die der Kompakt-Modus einklappt (bzw. einklappen würde, wenn er aus ist) */
+  readonly foldable: number
+  /** von Hand (h) ausgeblendete */
+  readonly hidden: number
+}
+
+/**
+ * Sidebar/Agent-Spalte: von Hand ausgeblendete fallen immer weg; im Kompakt-Modus zusätzlich alle,
+ * die seit einer Minute fertig/abgebrochen sind – außer denen in `keep` (ausgewählt, aufgeklappt,
+ * Stopp-Rückfrage offen), damit keine Zeile verschwindet, während man sie liest.
+ */
+export function foldSidebar(children: readonly AgentEntry[], opts: { now: number; compact: boolean; keep: ReadonlySet<string>; hidden: ReadonlySet<string> }): SidebarFold {
+  const visible: AgentEntry[] = []
+  let folded = 0
+  let hidden = 0
+  for (const e of children) {
+    if (opts.hidden.has(e.id)) hidden++
+    else if (!opts.keep.has(e.id) && settled(e, opts.now)) {
+      folded++
+      if (!opts.compact) visible.push(e)
+    } else visible.push(e)
+  }
+  return { visible, foldable: folded, hidden }
+}
+
+/**
+ * Board: Gruppen, deren Agents alle seit einer Minute fertig/abgebrochen sind, klappen von selbst zu.
+ * Die Auswahl hält eine Gruppe bewusst nicht offen: ↑↓ landen auf zugeklappten Gruppen, die Liste
+ * würde sonst beim Durchblättern auf- und zuspringen (die Details zeigt das Board trotzdem).
+ */
+export function autoCollapsedGroups(entries: readonly AgentEntry[], now: number): Set<string> {
+  const out = new Set<string>()
+  for (const g of groupEntries(entries)) if (g.entries.every((e) => settled(e, now))) out.add(g.name)
+  return out
+}
+
+/** Zugeklappt: von Hand zugeklappt, oder automatisch und nicht von Hand aufgeklappt. */
+export function effectiveCollapsed(manual: { collapsed: readonly string[]; expanded: readonly string[] }, auto: ReadonlySet<string>): Set<string> {
+  const out = new Set(manual.collapsed)
+  for (const name of auto) if (!manual.expanded.includes(name)) out.add(name)
+  return out
+}
+
+/** Nächster Zeitpunkt, zu dem ein fertiger Agent die Minute hinter sich hat (für einen Weck-Timer). */
+export function nextFoldAt(entries: readonly AgentEntry[], now: number): number | undefined {
+  let at: number | undefined
+  for (const e of entries) {
+    if (e.isRoot || !foldable(e.state) || e.ended === undefined) continue
+    const t = e.ended + FOLD_AFTER_MS
+    if (t > now && (at === undefined || t < at)) at = t
+  }
+  return at
 }

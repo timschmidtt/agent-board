@@ -6,6 +6,23 @@ All notable changes to agent-board are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] – 2026-12-02
+
+### Added
+
+- **Finished agents fold away in long sessions**: in the sidebar and agent column, agents that
+  have been done or aborted for a minute move into one "N fertig eingeklappt · zeigen" line;
+  <kbd>F</kbd> or a click shows them again. Running, waiting, failed and step-limit agents stay
+  visible, as does the selected, expanded or stop-confirming agent. On the board, groups whose
+  agents are all done/aborted collapse after a minute; a group opened by hand stays open. Totals,
+  findings and lanes are unaffected. Option `autoHide` / `AGENT_BOARD_AUTOHIDE=0` turns it off.
+
+### Changed
+
+- The board's <kbd>F</kbd> "only active" filter and agents hidden with <kbd>H</kbd> are now
+  remembered across restarts. "N ausgeblendet · zeigen" only brings back the current session's
+  agents.
+
 ## [0.1.0] – 2026-11-30
 
 First public release. Tested with OpenCode 2.4.1.
@@ -44,5 +61,6 @@ First public release. Tested with OpenCode 2.4.1.
   (types in the dev-only `typecheck/` folder), Biome lint/format, CI, and Stryker mutation tests
   on the logic modules (a signal, not a gate). See [docs/TESTING.md](docs/TESTING.md).
 
-[Unreleased]: https://github.com/timschmidtt/agent-board/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/timschmidtt/agent-board/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/timschmidtt/agent-board/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/timschmidtt/agent-board/releases/tag/v0.1.0

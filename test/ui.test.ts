@@ -2,12 +2,13 @@
 import { describe, expect, test } from "bun:test"
 import { PALETTE, readOptions, type DemoScenario } from "../src/config.ts"
 import { demoSnapshot, scenarioNow } from "../src/demoData.ts"
-import { agentStart, groupEntries, groupSummary, mergedLane, runtimeMs, showFindings, startEvents, startLabel, stepLimitReached } from "../src/derive.ts"
+import { agentStart, autoCollapsedGroups, effectiveCollapsed, FOLD_AFTER_MS, foldSidebar, groupEntries, groupSummary, mergedLane, nextFoldAt, runtimeMs, showFindings, startEvents, startLabel, stepLimitReached } from "../src/derive.ts"
 import { fmt, fmtDuration, splitLabel, totalLabel } from "../src/tokens.ts"
 import { headerRightSegs, totalRowSegs } from "../src/ui/boardLines.ts"
 import { summaryOf } from "../src/ui/segs.ts"
 import { keyRowWidth, seg, segWidth, type Theme } from "../src/ui/segs.ts"
-import { devLines, footerLines, headerSegs, hiddenSegs, KEY_INDENT, SIDEBAR_WIDTH, sidebarGeometry, subKeys, subLines, toggleSegs } from "../src/ui/sidebarLines.ts"
+import type { AgentEntry } from "../src/types.ts"
+import { devLines, foldSegs, footerLines, headerSegs, hiddenSegs, KEY_INDENT, SIDEBAR_WIDTH, sidebarGeometry, subKeys, subLines, toggleSegs } from "../src/ui/sidebarLines.ts"
 
 const th: Theme = { surface: PALETTE.surface, panel: PALETTE.panel, raised: PALETTE.raised, hair: PALETTE.hair, t1: PALETTE.t1, t2: PALETTE.t2, t3: PALETTE.t3, track: PALETTE.track }
 const options = readOptions({ demo: true })
@@ -126,6 +127,8 @@ describe(`Sidebar: jede Zeile höchstens ${SIDEBAR_WIDTH} Spalten`, () => {
           )
         }
         check("ausgeblendet", segWidth(hiddenSegs(12, th)))
+        check("eingeklappt", segWidth(foldSegs(128, true, th)))
+        check("einklappen", segWidth(foldSegs(128, false, th)))
         footerLines(snap, w, now, th).forEach((l, i) => {
           check(`Fuß ${i}`, segWidth(l))
         })
@@ -165,5 +168,69 @@ describe("Kontext gesamt in Sidebar, Board und Panel", () => {
     // Snapshot und Summe kennen kein Ausblenden: alle 11 Agents gehen ein
     expect(snap.entries).toHaveLength(11)
     expect(summaryOf(snap).total).toBe(845_000)
+  })
+})
+
+describe("Fertige Agents einklappen", () => {
+  const base = demoSnapshot("session", 0, options).entries.find((e) => !e.isRoot)!
+  const NOW = 10_000_000
+  const agent = (id: string, state: AgentEntry["state"], endedAgo?: number, kind = base.agent) => ({ ...base, id, agent: kind, state, started: NOW - 600_000, ended: endedAgo === undefined ? undefined : NOW - endedAgo })
+  const kids = [agent("run", "running"), agent("wait", "waiting"), agent("old", "done", FOLD_AFTER_MS), agent("fresh", "done", FOLD_AFTER_MS - 1), agent("stopped", "interrupted", 5 * FOLD_AFTER_MS), agent("err", "failed", 5 * FOLD_AFTER_MS), agent("limit", "limit", 5 * FOLD_AFTER_MS), agent("noEnd", "done")]
+  const none = new Set<string>()
+  const ids = (l: readonly { id: string }[]) => l.map((e) => e.id)
+
+  test("kompakt: seit einer Minute fertig/abgebrochen → Sammelzeile; Fehler und Schrittlimit bleiben", () => {
+    const f = foldSidebar(kids, { now: NOW, compact: true, keep: none, hidden: none })
+    expect(ids(f.visible)).toEqual(["run", "wait", "fresh", "err", "limit"])
+    expect(f.foldable).toBe(3)
+    expect(f.hidden).toBe(0)
+  })
+  test("ausgewählt, aufgeklappt oder in der Stopp-Rückfrage: bleibt stehen", () => {
+    const f = foldSidebar(kids, { now: NOW, compact: true, keep: new Set(["old"]), hidden: none })
+    expect(ids(f.visible)).toContain("old")
+    expect(f.foldable).toBe(2)
+  })
+  test("ausgeklappt (f): alle sichtbar, Zähler für die Sammelzeile bleibt", () => {
+    const f = foldSidebar(kids, { now: NOW, compact: false, keep: none, hidden: none })
+    expect(ids(f.visible)).toEqual(ids(kids))
+    expect(f.foldable).toBe(3)
+  })
+  test("von Hand ausgeblendet (h) zählt getrennt und fehlt immer", () => {
+    const f = foldSidebar(kids, { now: NOW, compact: false, keep: none, hidden: new Set(["err", "old"]) })
+    expect(ids(f.visible)).not.toContain("err")
+    expect(ids(f.visible)).not.toContain("old")
+    expect(f.hidden).toBe(2)
+    expect(f.foldable).toBe(2)
+  })
+  test("Weck-Timer: nächster Ablauf der Minute, nichts mehr offen → undefined", () => {
+    expect(nextFoldAt(kids, NOW)).toBe(NOW + 1)
+    expect(nextFoldAt(kids, NOW + 1)).toBeUndefined()
+  })
+
+  test("Board: nur ganz fertige Gruppen klappen zu (fertig/abgebrochen, nach einer Minute)", () => {
+    const entries = [agent("e1", "done", FOLD_AFTER_MS, "explorer"), agent("e2", "interrupted", FOLD_AFTER_MS, "explorer"), agent("p1", "done", FOLD_AFTER_MS, "perf-analyst"), agent("p2", "running", undefined, "perf-analyst"), agent("r1", "failed", FOLD_AFTER_MS, "reviewer"), agent("b1", "done", 1000, "builder")]
+    expect([...autoCollapsedGroups(entries, NOW)]).toEqual(["Karte"])
+    expect([...autoCollapsedGroups(entries, NOW + FOLD_AFTER_MS)].sort()).toEqual(["Build", "Karte"])
+  })
+  test("Board: von Hand aufgeklappt schlägt die Automatik, von Hand zugeklappt bleibt zu", () => {
+    const auto = new Set(["Karte", "Build"])
+    expect([...effectiveCollapsed({ collapsed: ["Analyse"], expanded: ["Karte"] }, auto)].sort()).toEqual(["Analyse", "Build"])
+  })
+})
+
+describe("Option autoHide", () => {
+  test("Standard an, per Option oder AGENT_BOARD_AUTOHIDE=0 aus", () => {
+    const prev = process.env.AGENT_BOARD_AUTOHIDE
+    try {
+      delete process.env.AGENT_BOARD_AUTOHIDE
+      expect(readOptions({}).autoHide).toBe(true)
+      expect(readOptions({ autoHide: false }).autoHide).toBe(false)
+      process.env.AGENT_BOARD_AUTOHIDE = "0"
+      expect(readOptions({}).autoHide).toBe(false)
+      expect(readOptions({ autoHide: true }).autoHide).toBe(true)
+    } finally {
+      if (prev === undefined) delete process.env.AGENT_BOARD_AUTOHIDE
+      else process.env.AGENT_BOARD_AUTOHIDE = prev
+    }
   })
 })

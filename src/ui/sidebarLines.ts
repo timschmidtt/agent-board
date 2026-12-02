@@ -126,6 +126,11 @@ export function subKeys(e: AgentEntry, actions: { open: () => void; stop: () => 
 /** Einzug vor Keycap-Zeilen */
 export const KEY_INDENT = 4
 
+/** Sammelzeile (Taste f): „12 fertig eingeklappt · zeigen“ bzw. aufgeklappt „12 fertig · einklappen“ */
+export function foldSegs(n: number, compact: boolean, th: Theme): Seg[] {
+  return compact ? [seg(`${n} fertig eingeklappt · `, th.t3), seg("zeigen", th.t2)] : [seg(`${n} fertig · `, th.t3), seg("einklappen", th.t2)]
+}
+
 /** „N ausgeblendet · zeigen“ */
 export function hiddenSegs(n: number, th: Theme): Seg[] {
   return [seg(`${n} ausgeblendet · `, th.t3), seg("zeigen", th.t2)]

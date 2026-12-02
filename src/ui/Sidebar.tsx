@@ -4,14 +4,19 @@
 //
 // Tastatur: Ein Klick in die Liste fokussiert sie (app.click fokussiert den nächsten fokussierbaren
 // Vorfahren). Solange sie fokussiert ist: ↑↓ wählen, Space auf-/zuklappen, Enter Board mit diesem
-// Agent, o Session, x stoppen (Rückfrage), h ausblenden, c ID kopieren, Esc Rückfrage abbrechen
-// bzw. Fokus abgeben.
+// Agent, o Session, x stoppen (Rückfrage), h ausblenden, c ID kopieren, f fertige ein-/ausklappen,
+// Esc Rückfrage abbrechen bzw. Fokus abgeben.
+//
+// Kompakt-Modus (Standard, Option autoHide): Agents, die seit einer Minute fertig oder abgebrochen
+// sind, wandern in die Sammelzeile „N fertig eingeklappt“. Laufende, wartende, Fehler und
+// Schrittlimit bleiben stehen, ebenso der ausgewählte, aufgeklappte oder gerade gestoppte Agent.
 import type { BoxRenderable } from "@opentui/core"
 import { createEffect, createMemo, createSignal, Index, onCleanup, Show } from "solid-js"
+import { foldSidebar } from "../derive.ts"
 import type { AgentEntry, BoardSnapshot } from "../types.ts"
 import type { App } from "./app.ts"
 import { ConfirmRow, KeyRow, Line, seg } from "./common.tsx"
-import { devLines, footerLines, headerSegs, hiddenSegs, KEY_INDENT, SIDEBAR_WIDTH, sidebarGeometry, subKeys, subLines, toggleSegs, type SidebarGeo } from "./sidebarLines.ts"
+import { devLines, foldSegs, footerLines, headerSegs, hiddenSegs, KEY_INDENT, SIDEBAR_WIDTH, sidebarGeometry, subKeys, subLines, toggleSegs, type SidebarGeo } from "./sidebarLines.ts"
 
 /** Breite eines Containers verfolgen (opentui liefert sie erst nach dem Layout). */
 function useWidth(fallback: number) {
@@ -57,8 +62,21 @@ export function Sidebar(props: { app: App; sessionID: string; onEscape?: () => v
   const snap = createMemo(() => app.snapshot(props.sessionID))
   const root = createMemo(() => snap()?.entries.find((e) => e.isRoot))
   const children = createMemo(() => snap()?.entries.filter((e) => !e.isRoot) ?? [])
-  const visible = createMemo(() => children().filter((e) => !app.hidden().has(e.id)))
-  const hiddenCount = createMemo(() => children().length - visible().length)
+  // nicht einklappen, was man gerade ansieht oder bedient
+  const keep = createMemo(() => {
+    const ids = new Set(app.expanded())
+    const stop = app.confirmStop()
+    if (stop) ids.add(stop)
+    const s = sel()
+    if (focused() && s) ids.add(s)
+    return ids
+  })
+  const fold = createMemo(() => foldSidebar(children(), { now: app.foldNow(), compact: app.compact(), keep: keep(), hidden: app.hidden() }))
+  createEffect(() => app.armFold(children()))
+  const visible = createMemo(() => fold().visible, undefined, { equals: (a, b) => a.length === b.length && a.every((e, i) => e === b[i]) })
+  const hiddenCount = () => fold().hidden
+  // Sammelzeile: im Kompakt-Modus immer; ausgeklappt nur, wenn autoHide an ist (sonst hat man f selbst gedrückt)
+  const showFold = () => fold().foldable > 0 && (app.compact() || app.options.autoHide)
   const selectable = createMemo(() => [...(root() ? [root()!] : []), ...visible()])
   const selEntry = createMemo(() => selectable().find((e) => e.id === sel()) ?? selectable()[0])
   const geo = createMemo(() => sidebarGeometry(size.width(), selectable(), app.now()))
@@ -110,6 +128,7 @@ export function Sidebar(props: { app: App; sessionID: string; onEscape?: () => v
       cmd("stop", "Agent stoppen", "x", () => app.stopKey(selEntry())),
       cmd("hide", "ausblenden", "h", () => app.hideKey(selEntry(), "sidebar")),
       cmd("copy", "Session-ID kopieren", "c", () => selEntry() && app.copySessionID(selEntry()!.id)),
+      cmd("fold", "fertige ein-/ausklappen", "f", () => app.toggleCompact()),
       cmd("escape", "abbrechen / verlassen", "escape", () => {
         if (app.confirmStop()) app.cancelStop()
         else if (props.onEscape) props.onEscape()
@@ -131,9 +150,13 @@ export function Sidebar(props: { app: App; sessionID: string; onEscape?: () => v
         <Line segs={[seg(" ")]} />
         <Show when={root()}>{(r: () => AgentEntry) => <DevRow app={app} entry={r()} snap={snap()!} geo={geo()} rate={tp()?.rates.get(r().id)} selected={isSel(r().id)} onSelect={() => setSel(r().id)} />}</Show>
         <Index each={visible()}>{(e, i) => <SubRow app={app} entry={e()} snap={snap()!} geo={geo()} rate={tp()?.rates.get(e().id)} selected={isSel(e().id)} last={i === visible().length - 1} onSelect={() => setSel(e().id)} />}</Index>
+        <Show when={showFold()}>
+          <Line segs={[seg(" ")]} />
+          <Line segs={foldSegs(fold().foldable, app.compact(), app.theme())} click={app.click("fertige ein-/ausklappen", () => app.toggleCompact())} />
+        </Show>
         <Show when={hiddenCount() > 0}>
           <Line segs={[seg(" ")]} />
-          <Line segs={hiddenSegs(hiddenCount(), app.theme())} click={app.click("ausgeblendete zeigen", () => app.unhideAll())} />
+          <Line segs={hiddenSegs(hiddenCount(), app.theme())} click={app.click("ausgeblendete zeigen", () => app.unhide(children().map((e) => e.id)))} />
         </Show>
       </box>
     </Show>
