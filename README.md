@@ -61,6 +61,7 @@ agent-board surfaces all four, live. **If you run OpenCode with subagent fan-out
 - 🕑 **Activity timeline** — one lane per agent showing what each one was doing and when, reconstructed from session data, including history from before the plugin was loaded.
 - ⚡ **Throughput and time to first token** — live tokens/s per agent and in total, a 60-second history and the wait for the first token, so a slow gateway or a stalled stream shows up at once.
 - 🔍 **Findings without reading files** — finding counts per agent, parsed live from the report files they write under `.agent-work/`.
+- 👀 **Running subagents above the prompt** — "⠋ 3 Subagents laufen · 1 wartet auf dich" right where you type, so you see background work without opening a panel.
 - 🛑 **Stop a runaway subagent** with one key and an inline confirmation.
 - 🧹 **Stays tidy in long sessions** — agents that finished more than a minute ago fold into one "12 fertig eingeklappt" line in the sidebar, and fully finished groups collapse on the board. Errors, step limits and running agents always stay visible; nothing is removed from totals or findings.
 - 🔒 **Read-only and safe** — no prompts, no model or network calls; your session data stays on screen.
@@ -99,6 +100,7 @@ Remove it again with `rm ~/.config/opencode/plugins/agent-board`. There is delib
 | View | Where | Toggle |
 |---|---|---|
 | **Sidebar** | OpenCode's right sidebar (slots `sidebar.content` + `sidebar.footer`; 37 usable columns) | always on unless `sidebar: false` |
+| **Prompt status** | One line above the prompt, left (`session.composer.top`): "⠋ 3 Subagents laufen · 1 wartet auf dich"; hidden while none are active | always on unless `composer: false` |
 | **Agent column** | Session panel on the right (`session.panel`), width draggable at the divider | <kbd>Ctrl</kbd>+<kbd>X</kbd> <kbd>K</kbd> |
 | **Board** | Full-screen session panel: grouped list + detail pane | <kbd>Ctrl</kbd>+<kbd>X</kbd> <kbd>O</kbd> |
 
@@ -158,7 +160,7 @@ One `Source` boundary feeds both the live tracker (OpenCode events + data querie
 flowchart LR
     subgraph OpenCode TUI
         OC["@opencode/plugin/tui<br/>data queries + events"]
-        SLOTS["UI slots:<br/>sidebar.content / sidebar.footer<br/>session.panel ×2 · keymap layer"]
+        SLOTS["UI slots:<br/>sidebar.content / sidebar.footer<br/>session.composer.top<br/>session.panel ×2 · keymap layer"]
     end
     subgraph agent-board
         TUI["tui.tsx<br/>Plugin.define"]

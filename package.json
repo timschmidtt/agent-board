@@ -1,6 +1,6 @@
 {
   "name": "agent-board",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "OpenCode V2 TUI plugin: live board of all agents in a session (state, activity, context, findings). Type-check dependencies live in ./typecheck (dev only, never loaded at runtime).",

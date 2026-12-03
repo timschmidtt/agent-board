@@ -15,6 +15,7 @@ Options can be set via `ctx.options` (when the plugin is loaded as a package thr
 | `columnKey` | `AGENT_BOARD_COLUMN_KEY` | `<leader>k` | Agent-column toggle key |
 | `column` | `AGENT_BOARD_COLUMN=sidebar` | `"panel"` | `"panel"`: auto-open agent column on first visit; `"sidebar"`: key only |
 | `sidebar` | `AGENT_BOARD_SIDEBAR=0` | `true` | Disable the sidebar view (board remains) |
+| `composer` | `AGENT_BOARD_COMPOSER=0` | `true` | Status line above the prompt, left: "⠋ 3 Subagents laufen · 1 wartet auf dich". Hidden while no subagent is running or waiting |
 | `autoHide` | `AGENT_BOARD_AUTOHIDE=0` | `true` | Fold agents that have been done/aborted for a minute: sidebar and agent column show them as one "N fertig eingeklappt" line (<kbd>F</kbd> toggles), the board collapses fully finished groups. Running, waiting, failed and step-limit agents always stay visible. With `false`, <kbd>F</kbd> in the sidebar still folds on demand |
 | `findings` | — | `true` | Read findings from `.agent-work/` |
 | `colors` | — | see below | Per-agent-type colors, e.g. `{ "builder": "#FFA94D" }` (package options only) |

@@ -11,6 +11,7 @@ import { createTrackerSource } from "./src/tracker.ts"
 import type { Source } from "./src/types.ts"
 import { COLUMN, createApp, PANEL, TOGGLE_ID } from "./src/ui/app.ts"
 import { Column } from "./src/ui/Column.tsx"
+import { ComposerStatus } from "./src/ui/Composer.tsx"
 import { shouldAutoOpen } from "./src/ui/columnLines.ts"
 import { terminalPaneOpen } from "./src/ui/hostPanes.ts"
 import { Panel } from "./src/ui/Panel.tsx"
@@ -116,6 +117,16 @@ export default Plugin.define({
         ),
       }),
     )
+
+    // Über dem Eingabefeld, links: wie viele Subagents gerade laufen/warten (leer, wenn keiner)
+    if (options.composer) {
+      disposers.push(
+        ctx.ui.slot({
+          prepend: "session.composer.top",
+          render: (input) => <ComposerStatus app={app} sessionID={input.sessionID} />,
+        }),
+      )
+    }
 
     if (options.sidebar) {
       disposers.push(

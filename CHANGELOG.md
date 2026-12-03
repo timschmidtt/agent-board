@@ -6,6 +6,15 @@ All notable changes to agent-board are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] – 2026-12-03
+
+### Added
+
+- **Running subagents above the prompt**: a status line on the left above the input shows how
+  many subagents are running and how many wait for you ("⠋ 3 Subagents laufen · 1 wartet auf
+  dich"). It disappears when none are active. Option `composer` / `AGENT_BOARD_COMPOSER=0` turns
+  it off.
+
 ## [0.2.0] – 2026-12-02
 
 ### Added
@@ -61,6 +70,7 @@ First public release. Tested with OpenCode 2.4.1.
   (types in the dev-only `typecheck/` folder), Biome lint/format, CI, and Stryker mutation tests
   on the logic modules (a signal, not a gate). See [docs/TESTING.md](docs/TESTING.md).
 
-[Unreleased]: https://github.com/timschmidtt/agent-board/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/timschmidtt/agent-board/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/timschmidtt/agent-board/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/timschmidtt/agent-board/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/timschmidtt/agent-board/releases/tag/v0.1.0

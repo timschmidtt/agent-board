@@ -49,6 +49,8 @@ export interface Options {
   /** Taste fürs Board, Syntax wie in OpenCode (`<leader>` = ctrl+x) */
   readonly key: string
   readonly sidebar: boolean
+  /** Statuszeile über dem Eingabefeld: „⠋ 3 Subagents laufen · 1 wartet auf dich“ */
+  readonly composer: boolean
   /** Funde-Dateien lesen */
   readonly findings: boolean
   /** Diagnose: jeder Klick, der das Plugin erreicht, zeigt einen Toast */
@@ -80,6 +82,7 @@ export function readOptions(raw: Readonly<Record<string, unknown>> | undefined):
     colors,
     key: typeof o.key === "string" && o.key ? o.key : env.AGENT_BOARD_KEY || "<leader>o",
     sidebar: o.sidebar !== false && env.AGENT_BOARD_SIDEBAR !== "0",
+    composer: o.composer !== false && env.AGENT_BOARD_COMPOSER !== "0",
     findings: o.findings !== false,
     debug: o.debug === true || env.AGENT_BOARD_DEBUG === "1",
     column: o.column === "sidebar" || o.column === "panel" ? o.column : env.AGENT_BOARD_COLUMN === "sidebar" ? "sidebar" : "panel",
